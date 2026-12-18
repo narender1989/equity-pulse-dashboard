@@ -24,7 +24,10 @@ The signal is calculated inside TradingView with `request.footprint()`, so only 
    In Authentication > URL Configuration set Site URL to your app URL.
    In Authentication > Email Templates, change the Invite and Reset Password links to
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/set-password` (use `type=recovery` for reset).
-2. **Vercel**: import this GitHub repo, add the environment variables from `.env.example`, deploy.
+2. **Hosting** (any server with Node 22, or Docker). Set the environment variables from `.env.example`. HTTPS is required (TradingView webhooks only call port 443/80).
+   - Docker: see the commands at the top of `Dockerfile`. `NEXT_PUBLIC_*` values must be passed at build time.
+   - Plain Node: `npm ci && npm run build`, then copy `.next/static` into `.next/standalone/.next/static` and `public` into `.next/standalone/public`, and run `node .next/standalone/server.js` (PORT=3000) behind Nginx/Caddy with HTTPS.
+   - Vercel also works: import the repo and add the same variables.
 3. **First admin**: in Supabase Authentication > Users, invite yourself, set a password from the email, then run
    `update public.profiles set role = 'admin' where email = 'you@yourdomain.com';`
    After that, invite the team from **Team & access** in the app.
