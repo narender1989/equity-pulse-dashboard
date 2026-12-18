@@ -42,6 +42,10 @@ The signal is calculated inside TradingView with `request.footprint()`, so only 
      The indicator sends its timeframe with every signal, and the dashboard groups them automatically
      (Signals > "All timeframes" shows which stocks fire on several timeframes at once).
 
+## Load past signals
+
+Alerts only send new signals. An admin can load real history: in TradingView put the EP indicator on the chart, Chart menu > Export chart data, then upload the CSV under **Import history**. Only flagged candles are saved, with their footprint volumes. Re-importing the same file is safe (duplicates are ignored).
+
 ## Run it locally (do this before going live)
 
 Needs Node 22 and a **separate dev Supabase project** (never test on the live one).

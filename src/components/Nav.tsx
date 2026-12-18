@@ -13,7 +13,7 @@ const ITEMS = [
 
 export default function Nav({ isAdmin }: { isAdmin: boolean }) {
   const path = usePathname();
-  const items = isAdmin ? [...ITEMS, { href: "/team", label: "Team & access" }] : ITEMS;
+  const items = isAdmin ? [...ITEMS, { href: "/import", label: "Import history" }, { href: "/team", label: "Team & access" }] : ITEMS;
   return (
     <nav className="flex flex-row flex-wrap gap-1 md:flex-col">
       {items.map((i) => {

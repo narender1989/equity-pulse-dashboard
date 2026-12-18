@@ -91,7 +91,7 @@ export default function SignalsTable({ signals, pitchIds }: { signals: Signal[];
       </div>
       {rows.length === 0 && (
         <p className="p-8 text-center text-sm text-slate-600">
-          {signals.length === 0 ? "No signals received yet for this timeframe. They arrive from TradingView alerts after each candle closes." : "No signals match these filters."}
+          {signals.length === 0 ? "No real signals for this timeframe yet. New ones arrive from TradingView alerts after each candle closes; past ones can be loaded with Import history." : "No signals match these filters."}
         </p>
       )}
     </div>

@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   // Self-contained server build in .next/standalone (for Docker or any Node server)
   output: "standalone",
   poweredByHeader: false,
+  // TradingView CSV exports for the Import page can be a few MB
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -8,7 +8,7 @@ export default function TimeframeMatrix({ rows, tfs, pitchIds }: { rows: MatrixR
   if (rows.length === 0) {
     return (
       <div className="card p-8 text-center text-sm text-slate-600">
-        No current signals on any timeframe. Signals arrive from TradingView alerts after each candle closes.
+        No real signals yet. New signals arrive from TradingView alerts after each candle closes (ASX hours). To see past signals now, an admin can load them from a TradingView chart export under Import history.
       </div>
     );
   }

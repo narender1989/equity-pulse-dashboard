@@ -45,13 +45,16 @@ ratio = hasData and prevDelta < 0 ? dlt / math.abs(prevDelta) : na
 plotshape(signal, "Delta reversal", shape.triangleup, location.belowbar, color.new(color.green, 0), size = size.small, text = "ΔR", textcolor = color.green)
 bgcolor(signal ? color.new(color.green, 88) : na, title = "Signal background")
 
-// Values for Pine Screener columns / Data Window (not drawn on price scale)
+// Values for Pine Screener columns, Data Window and "Export chart data" CSV (used by the dashboard import).
+// Keep these titles unchanged: the dashboard import matches columns by them.
 plot(signal ? 1 : 0, "Signal (1=yes)", display = display.data_window)
 plot(dlt,       "Footprint delta",       display = display.data_window)
 plot(prevDelta, "Previous delta",        display = display.data_window)
 plot(buyV,      "Footprint buy volume",  display = display.data_window)
 plot(sellV,     "Footprint sell volume", display = display.data_window)
 plot(ratio,     "Delta / |prev delta|",  display = display.data_window)
+plot(prevBuy,   "Previous buy volume",   display = display.data_window)
+plot(prevSell,  "Previous sell volume",  display = display.data_window)
 
 // ---------- Alerts ----------
 // For a chart alert or Pine Screener filter. Choose "Once per bar close" when creating it.
