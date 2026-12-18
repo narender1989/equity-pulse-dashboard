@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { type Signal, price, ratio, signedVol, vol } from "@/lib/format";
+import { type Signal, isTestSignal, price, ratio, signedVol, vol } from "@/lib/format";
+import TestBadge from "./TestBadge";
 import PitchButton from "./PitchButton";
 
 export default function SignalsTable({ signals, pitchIds }: { signals: Signal[]; pitchIds: Record<string, number> }) {
@@ -59,6 +60,7 @@ export default function SignalsTable({ signals, pitchIds }: { signals: Signal[];
                     <Link href={`/stock/${encodeURIComponent(sym)}`} className="font-semibold text-blue-700 hover:underline">
                       {s.ticker}
                     </Link>
+                    {isTestSignal(s) && <TestBadge />}
                     <div className="text-xs text-slate-500">{s.exchange}</div>
                   </td>
                   <td className="text-right">{price(s.close)}</td>

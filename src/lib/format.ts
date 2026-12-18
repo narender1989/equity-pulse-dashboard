@@ -65,3 +65,8 @@ export function cleanTicker(input: string): { exchange: string; ticker: string }
 export function tvChartUrl(exchange: string, ticker: string): string {
   return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(exchange + ":" + ticker)}`;
 }
+
+// Rows sent by scripts/send-test-signals.mjs (or any old test rows) are never real market data.
+export function isTestSignal(s: { exchange: string; rule: string | null }): boolean {
+  return s.exchange === "TEST" || s.rule === "TEST DATA";
+}

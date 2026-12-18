@@ -1,7 +1,7 @@
 // Sends sample delta-reversal alerts to the webhook, exactly as TradingView would.
 // Usage: npm run seed            (uses .env.local, posts to http://localhost:3000)
 //        APP_URL=https://staging.example.com npm run seed
-// Remove the test rows later in Supabase SQL editor:  delete from signals where rule = 'TEST DATA';
+// Remove the test rows later in Supabase SQL editor:  delete from signals where exchange = 'TEST' or rule = 'TEST DATA';
 
 const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const secret = process.env.TRADINGVIEW_WEBHOOK_SECRET;
@@ -14,17 +14,18 @@ const MIN = 60_000;
 const tfMinutes = { "15": 15, "60": 60, "240": 240, D: 1440, W: 10080 };
 
 // ticker, close, base volume, timeframes it fires on
+// Fake symbols on a fake "TEST" exchange so test rows can never be mistaken for real ASX data.
 const STOCKS = [
-  ["PLS", 2.84, 4_000_000, ["15", "60", "240", "D"]],
-  ["NST", 17.42, 900_000, ["60", "D", "W"]],
-  ["WTC", 112.75, 200_000, ["15", "60", "D"]],
-  ["XRO", 168.3, 120_000, ["D"]],
-  ["QAN", 10.12, 1_500_000, ["240", "D"]],
-  ["CSL", 248.9, 90_000, ["15"]],
-  ["FMG", 19.05, 2_500_000, ["60", "240"]],
-  ["ALL", 64.2, 300_000, ["D", "W"]],
-  ["BHP", 45.1, 3_000_000, ["15", "60"]],
-  ["CBA", 151.4, 600_000, ["W"]],
+  ["DEMO1", 2.84, 4_000_000, ["15", "60", "240", "D"]],
+  ["DEMO2", 17.42, 900_000, ["60", "D", "W"]],
+  ["DEMO3", 112.75, 200_000, ["15", "60", "D"]],
+  ["DEMO4", 168.3, 120_000, ["D"]],
+  ["DEMO5", 10.12, 1_500_000, ["240", "D"]],
+  ["DEMO6", 248.9, 90_000, ["15"]],
+  ["DEMO7", 19.05, 2_500_000, ["60", "240"]],
+  ["DEMO8", 64.2, 300_000, ["D", "W"]],
+  ["DEMO9", 45.1, 3_000_000, ["15", "60"]],
+  ["DEMO10", 151.4, 600_000, ["W"]],
 ];
 
 let seed = 7;
@@ -47,7 +48,7 @@ for (const [ticker, close, base, tfs] of STOCKS) {
     const sell = Math.round(scale * (0.5 + rand() * 0.5));
     const buy = sell + delta;
     payloads.push({
-      secret, exchange: "ASX", ticker, tf, time: barTime(tf), close,
+      secret, exchange: "TEST", ticker, tf, time: barTime(tf), close,
       prev_buy: prevBuy, prev_sell: prevSell, prev_delta: prevDelta,
       buy, sell, delta, ratio: Number((delta / Math.abs(prevDelta)).toFixed(4)), rule: "TEST DATA",
     });

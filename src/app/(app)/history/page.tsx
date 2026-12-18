@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { SIGNAL_COLUMNS, type Signal, dateTime, price, ratio, signedVol, tfLabel, vol } from "@/lib/format";
+import TestBadge from "@/components/TestBadge";
+import { SIGNAL_COLUMNS, type Signal, isTestSignal, dateTime, price, ratio, signedVol, tfLabel, vol } from "@/lib/format";
 import { TIMEFRAMES, normalizeTf } from "@/lib/timeframes";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
                 <td>{dateTime(s.bar_time)}</td>
                 <td>
                   <Link href={`/stock/${encodeURIComponent(`${s.exchange}:${s.ticker}`)}`} className="font-semibold text-blue-700 hover:underline">{s.ticker}</Link>
+                  {isTestSignal(s) && <TestBadge />}
                 </td>
                 <td>{tfLabel(s.timeframe)}</td>
                 <td className="text-right">{price(s.close)}</td>

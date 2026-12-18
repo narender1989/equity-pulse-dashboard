@@ -3,8 +3,12 @@ import Nav from "@/components/Nav";
 import { getUserAndProfile } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, profile } = await getUserAndProfile();
+  const { supabase, user, profile } = await getUserAndProfile();
   if (!user) redirect("/login");
+  const { count: testCount } = await supabase
+    .from("signals")
+    .select("id", { count: "exact", head: true })
+    .or("exchange.eq.TEST,rule.eq.TEST DATA");
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
@@ -23,7 +27,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
       <main className="min-w-0 flex-1 p-4 sm:p-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6">{children}</div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-6">
+          {(testCount ?? 0) > 0 && (
+            <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <b>Test data is loaded ({testCount} rows).</b> Rows marked TEST are made-up sample numbers, not real TradingView data.
+              Remove them in Supabase SQL editor: <code className="rounded bg-white px-1">delete from signals where exchange = &apos;TEST&apos; or rule = &apos;TEST DATA&apos;;</code>
+            </div>
+          )}
+          {children}
+        </div>
       </main>
     </div>
   );

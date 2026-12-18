@@ -45,3 +45,12 @@ describe("number formatting", () => {
     expect(tvChartUrl("ASX", "BHP")).toBe("https://www.tradingview.com/chart/?symbol=ASX%3ABHP");
   });
 });
+
+import { isTestSignal } from "./format";
+describe("isTestSignal", () => {
+  it("flags test exchange or test rule only", () => {
+    expect(isTestSignal({ exchange: "TEST", rule: null })).toBe(true);
+    expect(isTestSignal({ exchange: "ASX", rule: "TEST DATA" })).toBe(true);
+    expect(isTestSignal({ exchange: "ASX", rule: "Delta vs delta" })).toBe(false);
+  });
+});

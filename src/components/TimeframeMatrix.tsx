@@ -2,6 +2,7 @@ import Link from "next/link";
 import { type MatrixRow, tfLabel, tfShort } from "@/lib/timeframes";
 import { ratio, signedVol, vol } from "@/lib/format";
 import PitchButton from "./PitchButton";
+import TestBadge from "./TestBadge";
 
 export default function TimeframeMatrix({ rows, tfs, pitchIds }: { rows: MatrixRow[]; tfs: string[]; pitchIds: Record<string, number> }) {
   if (rows.length === 0) {
@@ -39,6 +40,7 @@ export default function TimeframeMatrix({ rows, tfs, pitchIds }: { rows: MatrixR
                     <Link href={`/stock/${encodeURIComponent(sym)}`} className="font-semibold text-blue-700 hover:underline">
                       {r.ticker}
                     </Link>
+                    {r.exchange === "TEST" && <TestBadge />}
                     <div className="text-xs text-slate-500">{r.exchange}</div>
                   </td>
                   {tfs.map((tf) => {
