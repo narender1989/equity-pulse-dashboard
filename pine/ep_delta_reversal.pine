@@ -1,0 +1,81 @@
+//@version=6
+// Equity Pulse - Bullish Delta Reversal (Volume Footprint / Order Flow data)
+// Signal on a candle when:
+//   1) previous candle footprint delta < 0 and current candle footprint delta > 0
+//   2) volume confirmation (choose rule in settings):
+//      "Delta vs delta" (default): current delta > 1.5 x |previous delta|
+//      "Buy vs prior sell":        current buy volume > 1.5 x previous sell volume
+//   All numbers come from request.footprint() (TradingView Volume Footprint data),
+//   NOT from the standard `volume` series. Needs a Premium or Ultimate plan.
+indicator("EP Bullish Delta Reversal (Footprint)", shorttitle = "EP ΔRev", overlay = true)
+
+// ---------- Inputs ----------
+mult      = input.float(1.5, "Volume multiple", minval = 1.0, step = 0.1)
+rule      = input.string("Delta vs delta", "Confirmation rule", options = ["Delta vs delta", "Buy vs prior sell"])
+ticksRow  = input.int(100, "Footprint ticks per row", minval = 1, tooltip = "Row size only affects price rows, not the candle totals used here.")
+minPrevAbs = input.float(0.0, "Min |previous delta| (noise filter, shares)", minval = 0.0)
+showTable = input.bool(true, "Show last-candle table")
+secret    = input.string("", "Webhook secret", tooltip = "Same value as TRADINGVIEW_WEBHOOK_SECRET in the dashboard. Only needed for the webhook alert.")
+
+// ---------- Footprint data ----------
+fp = request.footprint(ticksRow)
+
+float buyV  = na
+float sellV = na
+float dlt   = na
+if not na(fp)
+    buyV  := footprint.buy_volume(fp)
+    sellV := footprint.sell_volume(fp)
+    dlt   := footprint.delta(fp)
+
+prevDelta = dlt[1]
+prevSell  = sellV[1]
+prevBuy   = buyV[1]
+
+// ---------- Conditions ----------
+hasData  = not na(dlt) and not na(prevDelta)
+flip     = hasData and prevDelta < 0 and dlt > 0
+confirm  = rule == "Delta vs delta" ? dlt > mult * math.abs(prevDelta) : buyV > mult * prevSell
+bigEnough = math.abs(prevDelta) >= minPrevAbs
+signal   = flip and confirm and bigEnough
+
+ratio = hasData and prevDelta < 0 ? dlt / math.abs(prevDelta) : na
+
+// ---------- Visuals ----------
+plotshape(signal, "Delta reversal", shape.triangleup, location.belowbar, color.new(color.green, 0), size = size.small, text = "ΔR", textcolor = color.green)
+bgcolor(signal ? color.new(color.green, 88) : na, title = "Signal background")
+
+// Values for Pine Screener columns / Data Window (not drawn on price scale)
+plot(signal ? 1 : 0, "Signal (1=yes)", display = display.data_window)
+plot(dlt,       "Footprint delta",       display = display.data_window)
+plot(prevDelta, "Previous delta",        display = display.data_window)
+plot(buyV,      "Footprint buy volume",  display = display.data_window)
+plot(sellV,     "Footprint sell volume", display = display.data_window)
+plot(ratio,     "Delta / |prev delta|",  display = display.data_window)
+
+// ---------- Alerts ----------
+// For a chart alert or Pine Screener filter. Choose "Once per bar close" when creating it.
+alertcondition(signal, "Bullish delta reversal", "{{exchange}}:{{ticker}} bullish delta reversal on {{interval}} at {{close}}")
+
+// Number to JSON text (null when missing)
+f(float v) => na(v) ? "null" : str.tostring(v, "#.####")
+
+// alert() version for the dashboard webhook: sends JSON with all footprint volumes.
+// Create the alert with condition "Any alert() function call" and the dashboard webhook URL.
+if signal and barstate.isconfirmed
+    msg = '{"secret":"' + secret + '","exchange":"' + syminfo.prefix + '","ticker":"' + syminfo.ticker + '","tf":"' + timeframe.period + '","time":' + str.tostring(time, "#") + ',"close":' + f(close) + ',"prev_buy":' + f(prevBuy) + ',"prev_sell":' + f(prevSell) + ',"prev_delta":' + f(prevDelta) + ',"buy":' + f(buyV) + ',"sell":' + f(sellV) + ',"delta":' + f(dlt) + ',"ratio":' + f(ratio) + ',"rule":"' + rule + '"}'
+    alert(msg, alert.freq_once_per_bar_close)
+
+// ---------- Info table ----------
+var table t = table.new(position.top_right, 2, 5, bgcolor = color.new(color.black, 20), border_width = 1)
+if showTable and barstate.islast
+    table.cell(t, 0, 0, "Footprint delta",  text_color = color.white)
+    table.cell(t, 1, 0, str.tostring(dlt, "#"), text_color = dlt > 0 ? color.lime : color.red)
+    table.cell(t, 0, 1, "Previous delta",   text_color = color.white)
+    table.cell(t, 1, 1, str.tostring(prevDelta, "#"), text_color = prevDelta > 0 ? color.lime : color.red)
+    table.cell(t, 0, 2, "Ratio",            text_color = color.white)
+    table.cell(t, 1, 2, str.tostring(ratio, "#.##") + "x", text_color = color.white)
+    table.cell(t, 0, 3, "Rule",             text_color = color.white)
+    table.cell(t, 1, 3, rule + " > " + str.tostring(mult) + "x", text_color = color.white)
+    table.cell(t, 0, 4, "Footprint data",   text_color = color.white)
+    table.cell(t, 1, 4, na(fp) ? "none on this bar" : "ok", text_color = na(fp) ? color.orange : color.lime)

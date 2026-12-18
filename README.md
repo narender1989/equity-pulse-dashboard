@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Equity Pulse Research Desk
 
-## Getting Started
+Internal dashboard for the Equity Pulse sales team. It lists ASX stocks that show a **bullish delta reversal** in TradingView's Volume Footprint (order flow) data, so sales can pitch researched stocks.
 
-First, run the development server:
+- Login / logout with Supabase Auth (email + password, invite-only, password reset)
+- Roles: **admin** (invites and removes people) and **sales**
+- Signals table with previous and current candle buy, sell and delta volume, strength filter and search
+- Stock page, **manual ticker check**, shared pitch list, signal history, scan watchlist
+- `POST /api/webhook/tradingview` receives alerts from the Pine indicator in `pine/`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## How data flows
+
+```
+TradingView (Pine indicator on each stock, alert on candle close)
+   └── webhook JSON ──► /api/webhook/tradingview ──► Supabase "signals" table ──► dashboard
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The signal is calculated inside TradingView with `request.footprint()`, so only Volume Footprint data is used. The dashboard stores and shows what TradingView sends.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup (one time)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Supabase**: create a free project at supabase.com. In SQL editor, run `supabase/schema.sql`.
+   In Authentication > Sign In / Providers, turn **off** "Allow new users to sign up" (invite-only).
+   In Authentication > URL Configuration set Site URL to your app URL.
+   In Authentication > Email Templates, change the Invite and Reset Password links to
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/set-password` (use `type=recovery` for reset).
+2. **Vercel**: import this GitHub repo, add the environment variables from `.env.example`, deploy.
+3. **First admin**: in Supabase Authentication > Users, invite yourself, set a password from the email, then run
+   `update public.profiles set role = 'admin' where email = 'you@yourdomain.com';`
+   After that, invite the team from **Team & access** in the app.
+4. **TradingView** (Premium or Ultimate plan needed for footprint data):
+   - Pine Editor > paste `pine/ep_delta_reversal.pine` > Add to chart.
+   - In the indicator settings, set **Webhook secret** to the same value as `TRADINGVIEW_WEBHOOK_SECRET`.
+   - Turn on 2-factor authentication (TradingView requires it for webhooks).
+   - Create an alert: condition = the indicator, "Any alert() function call", webhook URL =
+     `https://YOUR-APP/api/webhook/tradingview`. Use a watchlist alert for the whole ASX list, or one alert per stock.
 
-## Learn More
+## Local development
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+cp .env.example .env.local   # fill in values
+npm install
+npm run dev
+```
