@@ -92,3 +92,10 @@ describe("helpers", () => {
     expect(num(0)).toBe(0);
   });
 });
+
+describe("timeframe normalisation in webhook", () => {
+  it("stores TradingView's D as 1D", () => {
+    const r = parseSignalPayload(JSON.stringify({ ...good, tf: "D" }), SECRET);
+    expect(r.ok && r.row.timeframe).toBe("1D");
+  });
+});

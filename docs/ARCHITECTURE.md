@@ -21,7 +21,11 @@
 - ASX footprint buy/sell is estimated by TradingView from intrabar data; there is no exchange aggressor flag for ASX.
 - "Check a ticker" shows recorded signals and links to the live TradingView chart. It cannot fetch live footprint values inside the app (no TradingView data API that allows this).
 - Track-record returns (1/5/20 days after a signal) need a daily close feed. Not built yet.
-- TradingView alerts and watchlist alerts are limited by plan; footprint needs Premium or Ultimate.
+- TradingView alerts and watchlist alerts are limited by plan; footprint needs Premium or Ultimate. Each timeframe needs its own alert, so more timeframes use more of the plan's alert quota.
+
+## Timeframes
+
+`src/lib/timeframes.ts` holds the scanned timeframes (5m, 15m, 30m, 1h, 4h, Daily, Weekly, Monthly). The webhook normalises TradingView codes (`D` to `1D`, `W` to `1W`, `60` stays `60`). A signal counts as "current" while it is within that timeframe's window of the newest candle received for it (about 4 bars intraday, 20 hours for Daily). The "All timeframes" matrix ranks stocks by how many timeframes currently agree, then by strength.
 
 ## Runbook
 

@@ -4,7 +4,7 @@ Internal dashboard for the Equity Pulse sales team. It lists ASX stocks that sho
 
 - Login / logout with Supabase Auth (email + password, invite-only, password reset)
 - Roles: **admin** (invites and removes people) and **sales**
-- Signals table with previous and current candle buy, sell and delta volume, strength filter and search
+- Signals by timeframe (5m to monthly) with previous and current candle buy, sell and delta volume, plus an "All timeframes" view ranking stocks that fire on several timeframes at once
 - Stock page, **manual ticker check**, shared pitch list, signal history, scan watchlist
 - `POST /api/webhook/tradingview` receives alerts from the Pine indicator in `pine/`
 
@@ -37,6 +37,10 @@ The signal is calculated inside TradingView with `request.footprint()`, so only 
    - Turn on 2-factor authentication (TradingView requires it for webhooks).
    - Create an alert: condition = the indicator, "Any alert() function call", webhook URL =
      `https://YOUR-APP/api/webhook/tradingview`. Use a watchlist alert for the whole ASX list, or one alert per stock.
+   - **Multiple timeframes:** an alert runs on the chart timeframe that was open when you created it. Create one alert per
+     timeframe you want (for example 15m, 1h, 4h, Daily, Weekly): switch the chart timeframe, then create the alert again.
+     The indicator sends its timeframe with every signal, and the dashboard groups them automatically
+     (Signals > "All timeframes" shows which stocks fire on several timeframes at once).
 
 ## Local development
 

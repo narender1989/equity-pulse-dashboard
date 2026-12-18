@@ -42,10 +42,7 @@ export function ratio(v: number | null | undefined): string {
   return v == null ? "–" : Number(v).toFixed(1) + "x";
 }
 
-export function tfLabel(tf: string): string {
-  const map: Record<string, string> = { D: "Daily", "1D": "Daily", W: "Weekly", "60": "1 hour", "15": "15 min", "30": "30 min", "240": "4 hour" };
-  return map[tf] ?? tf;
-}
+export { tfLabel } from "./timeframes";
 
 export function dateTime(iso: string): string {
   return new Intl.DateTimeFormat("en-AU", {

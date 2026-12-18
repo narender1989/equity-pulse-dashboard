@@ -3,6 +3,7 @@ import { SIGNAL_COLUMNS, type Signal, dateTime, price, ratio, signedVol, tfLabel
 import { getPitchIds } from "@/lib/queries";
 import { addToWatchlist, removeFromWatchlist } from "@/app/(app)/actions";
 import PitchButton from "./PitchButton";
+import { latestPerTimeframe } from "@/lib/timeframes";
 
 export default async function StockView({ exchange, ticker }: { exchange: string; ticker: string }) {
   const supabase = await createClient();
@@ -15,6 +16,7 @@ export default async function StockView({ exchange, ticker }: { exchange: string
   const signals = (data ?? []) as Signal[];
   const last = signals[0];
   const inWatch = Boolean(watch);
+  const perTf = latestPerTimeframe(signals);
 
   return (
     <div className="flex flex-col gap-6">
@@ -85,6 +87,44 @@ export default async function StockView({ exchange, ticker }: { exchange: string
             Add the stock to the scan watchlist so future signals are recorded here.
           </p>
         </div>
+      )}
+
+      {perTf.length > 0 && (
+        <section className="card overflow-hidden">
+          <h2 className="border-b border-slate-200 p-4 text-base font-semibold">Latest signal on each timeframe</h2>
+          <div className="overflow-x-auto">
+            <table className="t min-w-[960px]">
+              <thead>
+                <tr>
+                  <th scope="col">Timeframe</th>
+                  <th scope="col">Candle (Sydney)</th>
+                  <th scope="col" className="!bg-orange-50 text-right">Prev buy vol</th>
+                  <th scope="col" className="!bg-orange-50 text-right">Prev sell vol</th>
+                  <th scope="col" className="!bg-orange-50 text-right">Prev delta vol</th>
+                  <th scope="col" className="!bg-blue-50 text-right">Buy vol</th>
+                  <th scope="col" className="!bg-blue-50 text-right">Sell vol</th>
+                  <th scope="col" className="!bg-blue-50 text-right">Delta vol</th>
+                  <th scope="col" className="text-right">Strength</th>
+                </tr>
+              </thead>
+              <tbody>
+                {perTf.map(({ tf, signal: s }) => (
+                  <tr key={tf}>
+                    <th scope="row" className="!bg-white !text-sm !text-slate-900">{tfLabel(tf)}</th>
+                    <td>{dateTime(s.bar_time)}</td>
+                    <td className="bg-orange-50/40 text-right">{vol(s.prev_buy)}</td>
+                    <td className="bg-orange-50/40 text-right">{vol(s.prev_sell)}</td>
+                    <td className="bg-orange-50/40 text-right font-semibold text-orange-700">{signedVol(s.prev_delta)}</td>
+                    <td className="bg-blue-50/40 text-right">{vol(s.buy)}</td>
+                    <td className="bg-blue-50/40 text-right">{vol(s.sell)}</td>
+                    <td className="bg-blue-50/40 text-right font-semibold text-blue-700">{signedVol(s.delta)}</td>
+                    <td className="text-right font-semibold">{ratio(s.ratio)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {signals.length > 0 && (
