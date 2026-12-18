@@ -42,10 +42,20 @@ The signal is calculated inside TradingView with `request.footprint()`, so only 
      The indicator sends its timeframe with every signal, and the dashboard groups them automatically
      (Signals > "All timeframes" shows which stocks fire on several timeframes at once).
 
-## Local development
+## Run it locally (do this before going live)
 
-```
-cp .env.example .env.local   # fill in values
-npm install
-npm run dev
-```
+Needs Node 22 and a **separate dev Supabase project** (never test on the live one).
+
+1. In the dev Supabase project: SQL editor > run `supabase/schema.sql`. Authentication > Users > "Add user" > create yourself with a password (tick auto-confirm).
+2. Then in SQL editor: `update public.profiles set role = 'admin' where email = 'you@yourdomain.com';`
+3. In this folder:
+   ```
+   cp .env.example .env.local     # fill in the dev project's URL, anon key, service role key, any long secret
+   npm install
+   npm run dev                    # app on http://localhost:3000
+   ```
+4. In a second terminal: `npm run seed` sends 21 sample TradingView alerts (10 ASX stocks, 15m to weekly) through the real webhook.
+5. Sign in at http://localhost:3000 and check Signals (each timeframe and "All timeframes"), a stock page, Check a ticker, Pitch list, History, Team.
+6. Clean up test rows: `delete from signals where rule = 'TEST DATA';`
+
+Other checks: `npm run lint && npm run typecheck && npm test && npm run build`.
