@@ -96,5 +96,18 @@ create policy "watch insert" on public.watchlist for insert to authenticated wit
 drop policy if exists "watch delete" on public.watchlist;
 create policy "watch delete" on public.watchlist for delete to authenticated using (true);
 
+
+-- Explicit Data API grants (needed when the project was created without
+-- "Grant API access to new tables automatically"). RLS policies above still decide which rows.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, update on public.profiles to authenticated;
+grant select on public.signals to authenticated;
+grant select, insert, delete on public.pitch_list to authenticated;
+grant select, insert, delete on public.watchlist to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+
 -- After your first login, make yourself admin:
 -- update public.profiles set role = 'admin' where email = 'you@yourdomain.com';
