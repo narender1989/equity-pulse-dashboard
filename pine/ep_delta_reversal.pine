@@ -15,7 +15,7 @@ rule      = input.string("Delta vs delta", "Confirmation rule", options = ["Delt
 ticksRow  = input.int(100, "Footprint ticks per row", minval = 1, tooltip = "Row size only affects price rows, not the candle totals used here.")
 minPrevAbs = input.float(0.0, "Min |previous delta| (noise filter, shares)", minval = 0.0)
 showTable = input.bool(true, "Show last-candle table")
-secret    = input.string("", "Webhook secret", tooltip = "Same value as TRADINGVIEW_WEBHOOK_SECRET in the dashboard. Only needed for the webhook alert.")
+secret    = input.string("", "Webhook secret", tooltip = "Same value as TRADINGVIEW_WEBHOOK_SECRET in the dashboard. Only needed for the webhook alert.", display = display.none)
 
 // ---------- Footprint data ----------
 fp = request.footprint(ticksRow)
