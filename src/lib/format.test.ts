@@ -4,6 +4,7 @@ import { cleanTicker, price, ratio, signedVol, tfLabel, tvChartUrl, vol } from "
 describe("cleanTicker", () => {
   it("defaults to ASX and uppercases", () => {
     expect(cleanTicker(" bhp ")).toEqual({ exchange: "ASX", ticker: "BHP" });
+    expect(cleanTicker("ASX_DLY:NST")).toEqual({ exchange: "ASX", ticker: "NST" });
   });
   it("keeps an explicit exchange", () => {
     expect(cleanTicker("nasdaq:aapl")).toEqual({ exchange: "NASDAQ", ticker: "AAPL" });

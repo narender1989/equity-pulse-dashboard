@@ -54,6 +54,7 @@ describe("helpers", () => {
     expect(symbolFromFilename("ASX_NST, 1W_7a8b9.csv")).toEqual({ exchange: "ASX", ticker: "NST", tf: "1W" });
     expect(symbolFromFilename("ASX_BHP, 60_abc.csv")).toEqual({ exchange: "ASX", ticker: "BHP", tf: "60" });
     expect(symbolFromFilename("ASX_PLS, 1D.csv")).toEqual({ exchange: "ASX", ticker: "PLS", tf: "1D" });
+    expect(symbolFromFilename("ASX_DLY_NST, 1W.csv")).toEqual({ exchange: "ASX", ticker: "NST", tf: "1W" });
     expect(symbolFromFilename("random.csv")).toBeNull();
   });
 });

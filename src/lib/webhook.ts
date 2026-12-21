@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { normalizeExchange } from "./exchange";
 import { normalizeTf } from "./timeframes";
 
 export const MAX_BODY_BYTES = 10_000;
@@ -53,7 +54,7 @@ export function parseSignalPayload(text: string, secret: string | undefined): Pa
   }
 
   const ticker = String(body.ticker ?? "").toUpperCase().trim();
-  const exchange = String(body.exchange ?? "ASX").toUpperCase().trim() || "ASX";
+  const exchange = normalizeExchange(body.exchange);
   const tf = normalizeTf(String(body.tf ?? ""));
   const t = num(body.time);
   if (!/^[A-Z0-9.]{1,12}$/.test(ticker) || !/^[A-Z0-9_]{1,20}$/.test(exchange) || !/^[A-Z0-9]{1,6}$/i.test(tf) || t === null) {

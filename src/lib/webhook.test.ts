@@ -32,6 +32,12 @@ describe("parseSignalPayload", () => {
     expect(r.row.raw).not.toHaveProperty("secret");
   });
 
+  it("stores delayed-feed alerts (ASX_DLY) under ASX", () => {
+    const r = parseSignalPayload(JSON.stringify({ ...good, exchange: "ASX_DLY" }), SECRET);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.row.exchange).toBe("ASX");
+  });
+
   it("rejects a wrong secret with 401", () => {
     const r = parseSignalPayload(JSON.stringify({ ...good, secret: "nope" }), SECRET);
     expect(r).toMatchObject({ ok: false, status: 401 });

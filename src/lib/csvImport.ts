@@ -1,3 +1,4 @@
+import { normalizeExchange } from "./exchange";
 import { normalizeTf } from "./timeframes";
 import type { SignalRow } from "./webhook";
 
@@ -39,11 +40,11 @@ export function splitCsvLine(line: string): string[] {
   return out.map((s) => s.trim());
 }
 
-// TradingView names exports like "ASX_NST, 1W_1a2b3.csv".
+// TradingView names exports like "ASX_NST, 1W_1a2b3.csv" (or "ASX_DLY_NST, 1W.csv" on delayed data).
 export function symbolFromFilename(name: string): { exchange: string; ticker: string; tf: string } | null {
-  const m = name.match(/^([A-Z0-9]+)_([A-Z0-9.]+),\s*([0-9]*[A-Z]?|[0-9]+)(?:_|\.|\s|$)/i);
+  const m = name.match(/^([A-Z0-9]+(?:_DLY)?)_([A-Z0-9.]+),\s*([0-9]*[A-Z]?|[0-9]+)(?:_|\.|\s|$)/i);
   if (!m) return null;
-  return { exchange: m[1].toUpperCase(), ticker: m[2].toUpperCase(), tf: normalizeTf(m[3]) };
+  return { exchange: normalizeExchange(m[1]), ticker: m[2].toUpperCase(), tf: normalizeTf(m[3]) };
 }
 
 function parseTime(v: string): number | null {

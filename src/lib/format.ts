@@ -1,3 +1,4 @@
+import { normalizeExchange } from "./exchange";
 export type Signal = {
   id: number;
   exchange: string;
@@ -57,9 +58,9 @@ export function dateTime(iso: string): string {
 
 export function cleanTicker(input: string): { exchange: string; ticker: string } | null {
   const raw = input.trim().toUpperCase();
-  const m = raw.match(/^(?:([A-Z]{2,10}):)?([A-Z0-9.]{1,12})$/);
+  const m = raw.match(/^(?:([A-Z]{2,10}(?:_DLY)?):)?([A-Z0-9.]{1,12})$/);
   if (!m) return null;
-  return { exchange: m[1] ?? "ASX", ticker: m[2] };
+  return { exchange: normalizeExchange(m[1]), ticker: m[2] };
 }
 
 export function tvChartUrl(exchange: string, ticker: string): string {
